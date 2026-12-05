@@ -1,63 +1,47 @@
+import { useState } from 'react';
 import Icon from '../../../../components/common/Icon';
 import { PATHS } from '../../../../components/common/icons';
 import FileUpload from '../FileUpload.jsx';
-import { activeModelLabel, llms } from '../../data/mock.js';
+import { llms } from '../../data/mock.js';
 
 const ICONS = {
-  chatgpt: {
-    box: 'bg-emerald-100 text-emerald-700 border border-emerald-200/80',
-    icon: <Icon d={PATHS.openai} className="w-6 h-6" fill="currentColor" />,
-  },
-  claude: {
-    box: 'bg-amber-100 text-amber-700 border border-amber-200/80',
-    icon: <Icon d={PATHS.star} className="w-6 h-6" fill="currentColor" />,
-  },
-  gemini: {
-    box: 'bg-indigo-100 text-indigo-700 border border-indigo-200/80',
-    icon: <Icon d={PATHS.sparkles} className="w-6 h-6" strokeWidth="2" />,
-  },
-  custom: {
-    box: 'bg-slate-200 text-slate-700 border border-slate-300',
-    icon: <Icon d={PATHS.link} className="w-6 h-6" strokeWidth="2" />,
-  },
+  chatgpt: <Icon d={PATHS.openai} className="w-5 h-5" fill="currentColor" />,
+  claude: <Icon d={PATHS.star} className="w-5 h-5" fill="currentColor" />,
+  gemini: <Icon d={PATHS.sparkles} className="w-5 h-5" strokeWidth="2" />,
+  custom: <Icon d={PATHS.link} className="w-5 h-5" strokeWidth="2" />,
 };
 
-const CARD_ACTIVE =
-  'relative text-left p-4 rounded-xl bg-white border-2 border-brand-500 transition-all flex flex-col justify-between';
-const CARD =
-  'relative text-left p-4 rounded-xl bg-[#f0f4f9] border border-[#dce3ec] hover:bg-white transition-all flex flex-col justify-between';
+const TAB_ACTIVE =
+  'flex flex-1 items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-bold text-brand-700 shadow-[0_2px_8px_rgba(166,178,196,0.35)] transition-all';
+const TAB =
+  'flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 transition-all hover:text-slate-800';
 
 // Étape « Saisie » : on choisit le modèle cible, puis on écrit le prompt à protéger.
 export default function Step1({ prompt, onPromptChange, files, onRemoveFile, onAnalyzePrompt }) {
   const count = files.length;
+  const [selected, setSelected] = useState(llms.find((l) => l.active)?.id ?? llms[0].id);
+  const current = llms.find((l) => l.id === selected);
   return (
     <>
       <div className="silk-card rounded-2xl p-5 scroll-mt-24" id="step-llm">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">Choisissez votre LLM</h3>
-            <p className="text-xs text-slate-500">Sélectionnez le modèle cible que vous souhaitez utiliser</p>
-          </div>
-          <span className="text-xs font-medium text-slate-500">
-            Modèle actif : <strong className="font-bold text-brand-700">{activeModelLabel}</strong>
-          </span>
+          <h3 className="text-sm font-bold text-slate-900">Modèle cible</h3>
+          <span className="text-xs font-medium text-slate-500">{current.vendor}</span>
         </div>
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {llms.map((llm) => {
-            const { box, icon } = ICONS[llm.id];
-            return (
-              <button className={llm.active ? CARD_ACTIVE : CARD} key={llm.id} type="button">
-                {llm.active && (
-                  <div className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white">
-                    <Icon d={PATHS.check} className="w-3.5 h-3.5" strokeWidth="3" />
-                  </div>
-                )}
-                <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${box}`}>{icon}</div>
-                <span className="block text-sm font-bold text-slate-900">{llm.name}</span>
-                <span className="text-xs font-medium text-slate-500">{llm.vendor}</span>
-              </button>
-            );
-          })}
+        <div className="flex gap-1 rounded-2xl border border-[#dce3ec] bg-[#edf2f8] p-1" role="tablist" aria-label="Modèle cible">
+          {llms.map((llm) => (
+            <button
+              aria-selected={llm.id === selected}
+              className={llm.id === selected ? TAB_ACTIVE : TAB}
+              key={llm.id}
+              onClick={() => setSelected(llm.id)}
+              role="tab"
+              type="button"
+            >
+              {ICONS[llm.id]}
+              <span className="whitespace-nowrap">{llm.name}</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -91,8 +75,7 @@ export default function Step1({ prompt, onPromptChange, files, onRemoveFile, onA
         </div>
         <FileUpload files={files} onRemoveFile={onRemoveFile} />
       </div>
-
-      <div className="flex justify-end">
+<div className="flex justify-end">
         <button className="rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-silk-accent transition active:scale-[0.98]" onClick={onAnalyzePrompt} type="button">
           Analyser le prompt
         </button>
